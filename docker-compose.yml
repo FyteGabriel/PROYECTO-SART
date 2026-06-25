@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgis/postgis:15-3.3
+    container_name: sart_junin_db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=admin
+      - POSTGRES_DB=sart_junin
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app_network
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: n8n_app
+    ports:
+      - "5678:5678"
+    # Le decimos a Docker que cargue las variables de tu backend
+    env_file:
+      - ./backend/.env
+    environment:
+      - GENERIC_TIMEZONE=America/Lima
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - db
+    networks:
+      - app_network
+
+volumes:
+  postgres_data:
+  n8n_data:
+
+networks:
+  app_network:
+    driver: bridge
